@@ -28,11 +28,16 @@ self.addEventListener('fetch', function (e) {
     e.respondWith((async function () {
       try {
         const response = await fetch(e.request);
-        if (e.request.method === 'GET' && response.ok) {
-          const cache = await caches.open(cacheName);
-          cache.put(e.request, response.clone());
+        if (response.ok) {
+          if (e.request.method === 'GET') {
+            const cache = await caches.open(cacheName);
+            cache.put(e.request, response.clone());
+          }
+          return response;
         }
-        return response;
+        // 서버 오류(503 등)면 캐시에 있는 정상 파일을 대신 준다
+        const cached = await caches.match(e.request);
+        return cached || response;
       } catch (err) {
         const cached = await caches.match(e.request);
         if (cached) { return cached; }
