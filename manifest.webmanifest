@@ -1,0 +1,16 @@
+{
+    "name": "Neondoku",
+    "short_name": "Neondoku",
+    "lang": "ko",
+    "start_url": "index.html",
+    "display": "fullscreen",
+    "orientation": "portrait",
+    "background_color": "#0a0a14",
+    "theme_color": "#0a0a14",
+    "description": "행·열·색마다 불빛을 하나씩 놓는 논리 퍼즐. A logic puzzle: place one light in every row, column and color.",
+    "icons": [
+      { "src": "TemplateData/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+      { "src": "TemplateData/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+      { "src": "TemplateData/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+  }
