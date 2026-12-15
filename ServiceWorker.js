@@ -10,6 +10,7 @@ const contentToCache = [
 
 self.addEventListener('install', function (e) {
     console.log('[Service Worker] Install');
+    self.skipWaiting(); // 새 버전이 기다리지 않고 바로 이어받는다
     
     e.waitUntil((async function () {
       const cache = await caches.open(cacheName);
@@ -18,16 +19,24 @@ self.addEventListener('install', function (e) {
     })());
 });
 
+self.addEventListener('activate', function (e) {
+    e.waitUntil(self.clients.claim());
+});
+
+// 네트워크 우선: 새 빌드가 올라가면 바로 받고, 오프라인일 때만 캐시를 쓴다
 self.addEventListener('fetch', function (e) {
     e.respondWith((async function () {
-      let response = await caches.match(e.request);
-      console.log(`[Service Worker] Fetching resource: ${e.request.url}`);
-      if (response) { return response; }
-
-      response = await fetch(e.request);
-      const cache = await caches.open(cacheName);
-      console.log(`[Service Worker] Caching new resource: ${e.request.url}`);
-      cache.put(e.request, response.clone());
-      return response;
+      try {
+        const response = await fetch(e.request);
+        if (e.request.method === 'GET' && response.ok) {
+          const cache = await caches.open(cacheName);
+          cache.put(e.request, response.clone());
+        }
+        return response;
+      } catch (err) {
+        const cached = await caches.match(e.request);
+        if (cached) { return cached; }
+        throw err;
+      }
     })());
 });
